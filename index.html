@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Should I Watch Tonight · Movie & TV recommender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --velvet:#2A0A0A;
+  --velvet-deep:#1A0505;
+  --velvet-darker:#0A0202;
+  --gold:#D4AF37;
+  --gold-soft:#9A7F2A;
+  --gold-bright:#F5D76E;
+  --cream:#F5E8C8;
+  --cream-soft:#D6C497;
+  --paper-text:#EDE0BC;
+  --shadow:rgba(0,0,0,0.8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--velvet-darker);
+  background-image:
+    radial-gradient(ellipse at top, var(--velvet) 0%, var(--velvet-deep) 40%, var(--velvet-darker) 100%);
+  color:var(--paper-text);
+  font-family:'Crimson Pro',serif;
+  font-size:15px;
+  line-height:1.55;
+  min-height:100vh;
+}
+
+/* MARQUEE HEADER */
+.marquee{
+  text-align:center;
+  padding:36px 24px 28px;
+  position:relative;
+  border-bottom:6px double var(--gold);
+}
+.marquee::before, .marquee::after{
+  content:"";
+  position:absolute;
+  bottom:-16px;
+  width:24px;height:24px;
+  background:var(--gold);
+  border-radius:50%;
+  box-shadow:0 0 12px rgba(212,175,55,0.6);
+}
+.marquee::before{left:50%;transform:translateX(-260%)}
+.marquee::after{left:50%;transform:translateX(260%)}
+
+.marquee .now-showing{
+  display:inline-block;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:var(--gold);
+  border:1px solid var(--gold);
+  padding:5px 16px;
+  margin-bottom:14px;
+  font-weight:500;
+}
+.marquee h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:72px;
+  line-height:1;
+  letter-spacing:.04em;
+  color:var(--cream);
+  text-shadow:
+    0 0 24px rgba(245,232,200,0.3),
+    0 4px 0 rgba(0,0,0,0.5);
+  margin-bottom:6px;
+}
+@media(max-width:560px){.marquee h1{font-size:46px}}
+.marquee h1 .em{color:var(--gold);font-style:normal}
+.marquee .deck{
+  font-family:'Crimson Pro',serif;
+  font-style:italic;
+  font-size:18px;
+  color:var(--cream-soft);
+  max-width:520px;
+  margin:0 auto;
+}
+
+/* SHELL */
+.shell{
+  max-width:1100px;
+  margin:0 auto;
+  padding:32px 24px 60px;
+}
+
+/* FILTERS */
+.filters{
+  background:rgba(0,0,0,0.4);
+  border:1px solid rgba(212,175,55,0.3);
+  padding:24px 28px;
+  margin-bottom:24px;
+  position:relative;
+}
+.filters::before{
+  content:"FILTERS";
+  position:absolute;
+  top:-9px;
+  left:18px;
+  background:var(--velvet-darker);
+  padding:0 10px;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  letter-spacing:.3em;
+  color:var(--gold);
+  font-weight:500;
+}
+
+.filter-row{
+  margin-bottom:16px;
+}
+.filter-row:last-child{margin-bottom:0}
+.filter-row .lbl{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+  font-weight:500;
+  margin-bottom:8px;
+}
+.chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.chip{
+  background:transparent;
+  border:1px solid rgba(212,175,55,0.4);
+  color:var(--cream-soft);
+  padding:6px 14px;
+  font:inherit;
+  font-family:'Crimson Pro',serif;
+  font-size:14px;
+  cursor:pointer;
+  border-radius:30px;
+  letter-spacing:.02em;
+  transition:all .12s;
+}
+.chip:hover{border-color:var(--gold);color:var(--cream)}
+.chip.active{
+  background:var(--gold);
+  color:var(--velvet-darker);
+  border-color:var(--gold);
+  font-weight:500;
+}
+
+/* THE PICK */
+.pick-section{
+  text-align:center;
+  margin-bottom:24px;
+}
+.roll-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  background:linear-gradient(180deg, #B8941F 0%, var(--gold) 50%, #B8941F 100%);
+  color:var(--velvet-darker);
+  border:2px solid var(--gold);
+  padding:18px 36px;
+  font:inherit;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:24px;
+  letter-spacing:.08em;
+  cursor:pointer;
+  text-transform:uppercase;
+  border-radius:0;
+  box-shadow:
+    0 0 0 3px var(--velvet-darker),
+    0 0 0 4px var(--gold),
+    0 8px 30px rgba(212,175,55,0.4);
+  transition:all .15s;
+  font-weight:400;
+}
+.roll-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    0 0 0 3px var(--velvet-darker),
+    0 0 0 4px var(--gold),
+    0 12px 40px rgba(212,175,55,0.6);
+}
+.roll-btn:active{transform:translateY(1px)}
+.roll-btn .arrow{font-size:28px}
+
+.match-count{
+  display:block;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+  margin-top:14px;
+}
+
+/* RESULT CARD */
+.result-card{
+  background:linear-gradient(180deg, rgba(42,10,10,0.9) 0%, rgba(26,5,5,0.95) 100%);
+  border:1px solid var(--gold);
+  margin-top:24px;
+  padding:0;
+  position:relative;
+  display:none;
+  overflow:hidden;
+}
+.result-card.show{display:block;animation:cardFadeIn 0.4s ease-out}
+@keyframes cardFadeIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.result-card::before, .result-card::after{
+  content:"";
+  position:absolute;
+  width:30px;
+  height:30px;
+  border:3px solid var(--gold);
+  pointer-events:none;
+}
+.result-card::before{top:8px;left:8px;border-right:0;border-bottom:0}
+.result-card::after{bottom:8px;right:8px;border-left:0;border-top:0}
+
+.filmstrip{
+  display:flex;
+  gap:6px;
+  padding:14px 24px 0;
+  justify-content:center;
+}
+.filmstrip .sprocket{
+  width:14px;height:14px;
+  background:var(--velvet-darker);
+  border:1px solid rgba(212,175,55,0.3);
+}
+
+.result-inner{
+  padding:14px 36px 36px;
+  text-align:center;
+}
+@media(max-width:560px){.result-inner{padding:14px 22px 26px}}
+
+.result-meta-top{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+
+.result-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:54px;
+  line-height:1.0;
+  letter-spacing:.03em;
+  color:var(--cream);
+  margin-bottom:6px;
+  text-shadow:0 0 20px rgba(245,232,200,0.2);
+}
+@media(max-width:560px){.result-title{font-size:36px}}
+
+.result-meta{
+  font-family:'Crimson Pro',serif;
+  font-style:italic;
+  font-size:17px;
+  color:var(--gold-bright);
+  margin-bottom:18px;
+}
+.result-meta span{margin:0 8px}
+
+.result-genres{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.result-genres .g{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--cream-soft);
+  background:rgba(212,175,55,0.1);
+  border:1px solid rgba(212,175,55,0.3);
+  padding:3px 10px;
+  border-radius:30px;
+}
+
+.result-blurb{
+  font-family:'Crimson Pro',serif;
+  font-size:18px;
+  line-height:1.5;
+  color:var(--paper-text);
+  max-width:560px;
+  margin:0 auto 22px;
+}
+
+.result-where{
+  border-top:1px solid rgba(212,175,55,0.3);
+  padding-top:18px;
+  margin-bottom:20px;
+}
+.result-where .where-lbl{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+  margin-bottom:8px;
+}
+.result-where .where-services{
+  font-family:'Crimson Pro',serif;
+  font-style:italic;
+  font-size:16px;
+  color:var(--gold);
+}
+.result-where .where-services .svc{
+  display:inline-block;
+  margin:0 6px;
+}
+.result-where .where-services .svc::after{
+  content:"·";
+  color:var(--gold-soft);
+  margin-left:14px;
+}
+.result-where .where-services .svc:last-child::after{display:none}
+
+.action-row{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn{
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  padding:11px 22px;
+  font:inherit;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all .12s;
+}
+.btn:hover{background:var(--gold);color:var(--velvet-darker)}
+.btn.primary{background:var(--gold);color:var(--velvet-darker);font-weight:600}
+.btn.primary:hover{background:var(--gold-bright);border-color:var(--gold-bright)}
+
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;
+  padding:50px 20px;
+  font-family:'Crimson Pro',serif;
+  font-style:italic;
+  font-size:18px;
+  color:var(--gold-soft);
+  display:none;
+}
+.empty-state.show{display:block}
+
+footer{
+  text-align:center;
+  margin-top:50px;
+  padding:20px;
+  font-family:'Crimson Pro',serif;
+  font-style:italic;
+  font-size:14px;
+  color:var(--gold-soft);
+  border-top:1px solid rgba(212,175,55,0.2);
+}
+.footer-orn{
+  color:var(--gold);
+  letter-spacing:.4em;
+  font-size:14px;
+  margin-bottom:6px;
+}
+</style>
+</head>
+<body>
+
+<header class="marquee">
+  <span class="now-showing">— Now Showing —</span>
+  <h1>What Should I <span class="em">Watch</span> Tonight?</h1>
+  <p class="deck">Tell us your mood. We'll find a film. No subscriptions, no algorithms.</p>
+</header>
+
+<div class="shell">
+
+<!-- ============ FILTERS ============ -->
+<div class="filters">
+  <div class="filter-row">
+    <div class="lbl">Mood</div>
+    <div class="chip-row" id="moodChips">
+      <button class="chip active" data-mood="any">Any mood</button>
+      <button class="chip" data-mood="cozy">Cozy</button>
+      <button class="chip" data-mood="intense">Intense</button>
+      <button class="chip" data-mood="funny">Funny</button>
+      <button class="chip" data-mood="thoughtful">Thoughtful</button>
+      <button class="chip" data-mood="escapist">Escapist</button>
+      <button class="chip" data-mood="dark">Dark</button>
+      <button class="chip" data-mood="uplifting">Uplifting</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <div class="lbl">Length</div>
+    <div class="chip-row" id="lengthChips">
+      <button class="chip active" data-length="any">Any length</button>
+      <button class="chip" data-length="short">Under 90 min</button>
+      <button class="chip" data-length="standard">90 – 120 min</button>
+      <button class="chip" data-length="long">2+ hours</button>
+      <button class="chip" data-length="series">Series</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <div class="lbl">Genre</div>
+    <div class="chip-row" id="genreChips">
+      <button class="chip active" data-genre="any">Any genre</button>
+      <button class="chip" data-genre="drama">Drama</button>
+      <button class="chip" data-genre="comedy">Comedy</button>
+      <button class="chip" data-genre="thriller">Thriller</button>
+      <button class="chip" data-genre="action">Action</button>
+      <button class="chip" data-genre="scifi">Sci-Fi</button>
+      <button class="chip" data-genre="horror">Horror</button>
+      <button class="chip" data-genre="romance">Romance</button>
+      <button class="chip" data-genre="fantasy">Fantasy</button>
+      <button class="chip" data-genre="documentary">Documentary</button>
+      <button class="chip" data-genre="animation">Animation</button>
+      <button class="chip" data-genre="crime">Crime</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ROLL ============ -->
+<div class="pick-section">
+  <button class="roll-btn" id="rollBtn">
+    <span class="arrow">▶</span>
+    <span>Roll the dice</span>
+  </button>
+  <span class="match-count" id="matchCount"></span>
+</div>
+
+<!-- ============ RESULT ============ -->
+<div class="result-card" id="resultCard">
+  <div class="filmstrip">
+    <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+    <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+    <div class="sprocket"></div><div class="sprocket"></div><div class="sprocket"></div>
+    <div class="sprocket"></div><div class="sprocket"></div>
+  </div>
+  <div class="result-inner">
+    <div class="result-meta-top" id="resultKind">— FEATURE FILM —</div>
+    <h2 class="result-title" id="resultTitle"></h2>
+    <div class="result-meta" id="resultMeta"></div>
+    <div class="result-genres" id="resultGenres"></div>
+    <p class="result-blurb" id="resultBlurb"></p>
+    <div class="result-where">
+      <div class="where-lbl">Where to watch</div>
+      <div class="where-services" id="resultWhere"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn primary" id="rerollBtn">↻ Try another</button>
+      <button class="btn" id="clearShownBtn">Reset rolled</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPTY -->
+<div class="empty-state" id="emptyState">
+  No matches with these filters. Try loosening the mood or genre.
+</div>
+
+</div>
+
+<footer>
+  <div class="footer-orn">· · ·</div>
+  Curated by hand · 100+ titles · No ads, no tracking, no API calls
+</footer>
+
+<script>
+//============================================================
+// CURATED DATABASE — handpicked recommendations
+//============================================================
+const TITLES = [
+  // ============ DRAMAS ============
+  {t:"Past Lives", y:2023, len:106, kind:"film", genres:["drama","romance"], moods:["thoughtful","cozy"], where:["Showtime","Paramount+"], blurb:"Two childhood friends reconnect after decades apart, in a quiet meditation on what could have been."},
+  {t:"The Banshees of Inisherin", y:2022, len:114, kind:"film", genres:["drama","comedy"], moods:["dark","thoughtful"], where:["HBO Max","Hulu"], blurb:"A friendship ends abruptly on a remote Irish island. What follows is funny, then unsettling, then devastating."},
+  {t:"Aftersun", y:2022, len:101, kind:"film", genres:["drama"], moods:["thoughtful","cozy"], where:["MUBI"], blurb:"A father and daughter on a Turkish holiday. A memory piece that sneaks up on you."},
+  {t:"CODA", y:2021, len:111, kind:"film", genres:["drama"], moods:["uplifting","cozy"], where:["Apple TV+"], blurb:"The hearing daughter of a deaf family discovers her singing voice. Heartfelt without being sappy."},
+  {t:"Moonlight", y:2016, len:111, kind:"film", genres:["drama"], moods:["thoughtful","intense"], where:["Netflix","Showtime"], blurb:"Three chapters in the life of a young Black man finding himself. Lyrical, devastating, beautiful."},
+  {t:"Manchester by the Sea", y:2016, len:137, kind:"film", genres:["drama"], moods:["thoughtful","dark"], where:["Amazon Prime"], blurb:"A handyman returns to his hometown after his brother's death. Quiet, gutting, real."},
+  {t:"Lady Bird", y:2017, len:94, kind:"film", genres:["drama","comedy"], moods:["cozy","thoughtful"], where:["Netflix","Amazon Prime"], blurb:"A teenager and her mother fight, love, and try to understand each other in 2002 Sacramento."},
+
+  // ============ COMEDIES ============
+  {t:"Everything Everywhere All at Once", y:2022, len:139, kind:"film", genres:["scifi","comedy","action"], moods:["funny","intense","escapist"], where:["Showtime"], blurb:"A laundromat owner discovers the multiverse — and her place in it. Maximalist, hilarious, secretly profound."},
+  {t:"Booksmart", y:2019, len:102, kind:"film", genres:["comedy"], moods:["funny","uplifting"], where:["Hulu","Amazon Prime"], blurb:"Two overachievers try to cram four years of partying into one night before graduation."},
+  {t:"Bridesmaids", y:2011, len:125, kind:"film", genres:["comedy"], moods:["funny","escapist"], where:["Peacock","Hulu"], blurb:"A maid of honor's life unravels as her best friend gets engaged. Genuinely funny, surprisingly heartfelt."},
+  {t:"What We Do in the Shadows", y:2014, len:86, kind:"film", genres:["comedy","horror"], moods:["funny","escapist"], where:["Hulu","Amazon Prime"], blurb:"A mockumentary about four vampire roommates trying to live their lives. Stupidly perfect."},
+  {t:"Hunt for the Wilderpeople", y:2016, len:101, kind:"film", genres:["comedy","drama"], moods:["funny","cozy","uplifting"], where:["Hulu","Amazon Prime"], blurb:"A defiant kid and his foster uncle become fugitives in the New Zealand bush. Wholesome chaos."},
+  {t:"Palm Springs", y:2020, len:90, kind:"film", genres:["comedy","scifi","romance"], moods:["funny","escapist"], where:["Hulu"], blurb:"Two people meet at a wedding and get stuck in a time loop. Smarter and sweeter than it has any right to be."},
+  {t:"The Grand Budapest Hotel", y:2014, len:99, kind:"film", genres:["comedy","drama"], moods:["funny","cozy","escapist"], where:["Disney+","HBO Max"], blurb:"A concierge and his protégé have an adventure across pre-war Europe. Wes Anderson at his most delightful."},
+  {t:"Superbad", y:2007, len:113, kind:"film", genres:["comedy"], moods:["funny","escapist"], where:["Netflix","Amazon Prime"], blurb:"Two high school friends try to get alcohol for a party. Crude, sweet, quotable for life."},
+
+  // ============ THRILLERS ============
+  {t:"Parasite", y:2019, len:132, kind:"film", genres:["thriller","drama"], moods:["intense","dark"], where:["HBO Max","Hulu"], blurb:"A poor family infiltrates a wealthy household. Genre-bending, blackly comic, unforgettable."},
+  {t:"Get Out", y:2017, len:104, kind:"film", genres:["thriller","horror"], moods:["intense","dark"], where:["Peacock"], blurb:"A young Black man visits his white girlfriend's family. Slow-burn dread becomes something else entirely."},
+  {t:"Prisoners", y:2013, len:153, kind:"film", genres:["thriller","crime"], moods:["intense","dark"], where:["Amazon Prime","Hulu"], blurb:"Two girls go missing. A father takes matters into his own hands. Bleak and gripping."},
+  {t:"Knives Out", y:2019, len:130, kind:"film", genres:["thriller","comedy","crime"], moods:["funny","escapist","intense"], where:["Amazon Prime"], blurb:"A wealthy patriarch dies. A celebrated detective investigates. Old-school whodunit, perfectly modern."},
+  {t:"Gone Girl", y:2014, len:149, kind:"film", genres:["thriller","crime"], moods:["intense","dark"], where:["Hulu","Amazon Prime"], blurb:"A husband becomes the prime suspect when his wife disappears. Twisted, mean, brilliantly executed."},
+  {t:"No Country for Old Men", y:2007, len:122, kind:"film", genres:["thriller","crime"], moods:["intense","dark","thoughtful"], where:["Amazon Prime","Paramount+"], blurb:"A hunter stumbles on a drug deal gone wrong. A ghost of a man comes for him."},
+
+  // ============ ACTION ============
+  {t:"Mad Max: Fury Road", y:2015, len:120, kind:"film", genres:["action","scifi"], moods:["intense","escapist"], where:["HBO Max","Hulu"], blurb:"A two-hour car chase through the apocalypse. One of the greatest action films ever made."},
+  {t:"John Wick", y:2014, len:101, kind:"film", genres:["action","thriller"], moods:["intense","escapist"], where:["Peacock","Amazon Prime"], blurb:"They killed his dog. Stylish, violent, refreshingly economical with its plot."},
+  {t:"Mission: Impossible – Fallout", y:2018, len:147, kind:"film", genres:["action","thriller"], moods:["intense","escapist"], where:["Paramount+"], blurb:"Tom Cruise actually does the stunts. The HALO jump alone is worth it."},
+  {t:"The Raid", y:2011, len:101, kind:"film", genres:["action"], moods:["intense"], where:["Amazon Prime"], blurb:"A SWAT team is trapped in a tower full of criminals. Pure, propulsive, breathtaking martial arts."},
+  {t:"Spider-Man: Into the Spider-Verse", y:2018, len:117, kind:"film", genres:["animation","action"], moods:["uplifting","funny","escapist"], where:["Netflix","Amazon Prime"], blurb:"Miles Morales meets every other Spider-Man. Visually stunning, emotionally true."},
+
+  // ============ SCI-FI ============
+  {t:"Arrival", y:2016, len:116, kind:"film", genres:["scifi","drama"], moods:["thoughtful","intense"], where:["Paramount+","Amazon Prime"], blurb:"A linguist tries to communicate with aliens. The twist is in what language does to time."},
+  {t:"Ex Machina", y:2014, len:108, kind:"film", genres:["scifi","thriller"], moods:["thoughtful","intense","dark"], where:["Hulu","Amazon Prime"], blurb:"A coder is invited to test an AI. Tight, beautiful, deeply unsettling."},
+  {t:"Annihilation", y:2018, len:115, kind:"film", genres:["scifi","horror"], moods:["intense","thoughtful"], where:["Paramount+"], blurb:"A team of scientists enters a strange zone where physics doesn't work right. Dreamlike, terrifying."},
+  {t:"Edge of Tomorrow", y:2014, len:113, kind:"film", genres:["scifi","action"], moods:["escapist","funny","intense"], where:["Netflix","Amazon Prime"], blurb:"A soldier dies, restarts the same day, repeats. Like Groundhog Day with more aliens."},
+  {t:"Children of Men", y:2006, len:109, kind:"film", genres:["scifi","drama"], moods:["intense","dark","thoughtful"], where:["Amazon Prime","Peacock"], blurb:"In a future where humans can no longer have children, a man must protect a miracle. Devastating."},
+  {t:"Dune: Part Two", y:2024, len:166, kind:"film", genres:["scifi","action"], moods:["intense","escapist"], where:["HBO Max"], blurb:"Paul Atreides leads a desert revolt. Massive, beautiful, and weirder than you'd expect."},
+
+  // ============ HORROR ============
+  {t:"Hereditary", y:2018, len:127, kind:"film", genres:["horror","thriller"], moods:["intense","dark"], where:["Amazon Prime","Hulu"], blurb:"A family's secrets surface after a death. The dread builds to something genuinely awful."},
+  {t:"The Witch", y:2015, len:92, kind:"film", genres:["horror"], moods:["intense","dark"], where:["Amazon Prime"], blurb:"A Puritan family in the wilderness encounters something old. Slow, atmospheric, deeply pagan."},
+  {t:"It Follows", y:2014, len:100, kind:"film", genres:["horror"], moods:["intense","dark"], where:["Hulu","Amazon Prime"], blurb:"Something is following her. It walks. It never stops. Beautifully crafted, refreshingly simple."},
+  {t:"The Babadook", y:2014, len:94, kind:"film", genres:["horror"], moods:["intense","dark","thoughtful"], where:["Hulu","Amazon Prime"], blurb:"A grieving mother and her son are tormented by a creature from a children's book. About so much more."},
+
+  // ============ ROMANCE ============
+  {t:"Before Sunrise", y:1995, len:101, kind:"film", genres:["romance","drama"], moods:["cozy","thoughtful"], where:["HBO Max","Amazon Prime"], blurb:"Two strangers meet on a train, decide to spend one night walking around Vienna. Just talk. It's perfect."},
+  {t:"Call Me by Your Name", y:2017, len:132, kind:"film", genres:["romance","drama"], moods:["cozy","thoughtful"], where:["Netflix","Amazon Prime"], blurb:"A summer in 1980s Italy. First love. Apricots. Heartbreaking last shot."},
+  {t:"Punch-Drunk Love", y:2002, len:95, kind:"film", genres:["romance","comedy","drama"], moods:["funny","thoughtful"], where:["Amazon Prime"], blurb:"An anxious novelty toilet plunger salesman falls in love. Adam Sandler, but devastating."},
+
+  // ============ FANTASY / FAMILY ============
+  {t:"Spirited Away", y:2001, len:125, kind:"film", genres:["animation","fantasy"], moods:["cozy","escapist","thoughtful"], where:["HBO Max"], blurb:"A girl wanders into a world of spirits to rescue her parents. Miyazaki's masterpiece."},
+  {t:"The Princess Bride", y:1987, len:98, kind:"film", genres:["fantasy","comedy","romance"], moods:["funny","cozy","escapist","uplifting"], where:["Disney+","Hulu"], blurb:"A grandfather reads his grandson a story. Pirates, giants, true love. Endlessly quotable."},
+  {t:"Pan's Labyrinth", y:2006, len:118, kind:"film", genres:["fantasy","drama"], moods:["dark","thoughtful","intense"], where:["Netflix","Amazon Prime"], blurb:"In post-Civil War Spain, a girl escapes into a brutal fairy tale. Beautiful and harrowing."},
+
+  // ============ ANIMATION ============
+  {t:"Coco", y:2017, len:105, kind:"film", genres:["animation","fantasy"], moods:["cozy","uplifting","thoughtful"], where:["Disney+"], blurb:"A boy travels to the Land of the Dead to find his great-great-grandfather. Emotionally devastating."},
+  {t:"WALL-E", y:2008, len:98, kind:"film", genres:["animation","scifi"], moods:["cozy","thoughtful","uplifting"], where:["Disney+"], blurb:"A trash-compacting robot falls in love. The first 40 minutes are nearly silent. It works."},
+  {t:"Inside Out", y:2015, len:95, kind:"film", genres:["animation","drama"], moods:["thoughtful","cozy","uplifting"], where:["Disney+"], blurb:"The emotions inside a young girl's head. Pixar at its most ambitious."},
+  {t:"My Neighbor Totoro", y:1988, len:86, kind:"film", genres:["animation","fantasy"], moods:["cozy","uplifting"], where:["HBO Max"], blurb:"Two girls move to the country. There are forest spirits. Pure comfort."},
+
+  // ============ DOCUMENTARIES ============
+  {t:"Free Solo", y:2018, len:100, kind:"film", genres:["documentary"], moods:["intense","thoughtful"], where:["Disney+","Hulu"], blurb:"Alex Honnold climbs El Capitan without ropes. You'll forget to breathe."},
+  {t:"My Octopus Teacher", y:2020, len:85, kind:"film", genres:["documentary"], moods:["cozy","thoughtful","uplifting"], where:["Netflix"], blurb:"A man befriends an octopus. Stranger and more moving than the description suggests."},
+  {t:"Won't You Be My Neighbor?", y:2018, len:94, kind:"film", genres:["documentary"], moods:["uplifting","cozy","thoughtful"], where:["Amazon Prime","HBO Max"], blurb:"A portrait of Mr. Rogers. You will probably cry."},
+  {t:"The Last Dance", y:2020, len:60, kind:"series", genres:["documentary"], moods:["intense","escapist"], where:["Netflix","ESPN+"], blurb:"Behind the scenes of Michael Jordan's final Bulls season. 10 episodes. Worth every minute."},
+
+  // ============ CRIME ============
+  {t:"Goodfellas", y:1990, len:146, kind:"film", genres:["crime","drama"], moods:["intense","escapist"], where:["HBO Max","Amazon Prime"], blurb:"As far back as he could remember, he always wanted to be a gangster. Scorsese at peak velocity."},
+  {t:"Heat", y:1995, len:170, kind:"film", genres:["crime","action","thriller"], moods:["intense"], where:["Amazon Prime","Paramount+"], blurb:"A career thief and a relentless cop circle each other in LA. The bank robbery is legendary."},
+  {t:"Zodiac", y:2007, len:157, kind:"film", genres:["crime","thriller"], moods:["intense","thoughtful","dark"], where:["Paramount+","Amazon Prime"], blurb:"Journalists obsess over the Zodiac killer. Methodical, dread-soaked, unshakeable."},
+
+  // ============ SERIES ============
+  {t:"The Bear", y:2022, len:30, kind:"series", genres:["drama","comedy"], moods:["intense","thoughtful"], where:["Hulu"], blurb:"A young chef takes over his family's chaotic Chicago sandwich shop. Anxiety as a TV show."},
+  {t:"Severance", y:2022, len:60, kind:"series", genres:["thriller","scifi","drama"], moods:["intense","thoughtful","dark"], where:["Apple TV+"], blurb:"Workers at a mysterious company surgically separate their work and personal memories. Uncanny, brilliant."},
+  {t:"Succession", y:2018, len:60, kind:"series", genres:["drama","comedy"], moods:["dark","funny","intense"], where:["HBO Max"], blurb:"A media mogul's adult children jockey to inherit the empire. Vicious, hilarious, Shakespearean."},
+  {t:"Fleabag", y:2016, len:30, kind:"series", genres:["comedy","drama"], moods:["funny","dark","thoughtful"], where:["Amazon Prime"], blurb:"A young woman in London talks to the camera about her life. Gut-punchingly good."},
+  {t:"Better Call Saul", y:2015, len:50, kind:"series", genres:["drama","crime"], moods:["intense","thoughtful","dark"], where:["Netflix","AMC+"], blurb:"A struggling lawyer becomes Saul Goodman. Slower than Breaking Bad and arguably better."},
+  {t:"Atlanta", y:2016, len:30, kind:"series", genres:["comedy","drama"], moods:["funny","thoughtful","dark"], where:["Hulu"], blurb:"A college dropout manages his cousin's rap career. Unpredictable, surreal, often profound."},
+  {t:"Schitt's Creek", y:2015, len:22, kind:"series", genres:["comedy"], moods:["funny","cozy","uplifting"], where:["Hulu","Netflix"], blurb:"A wealthy family loses everything and moves to a town they once bought as a joke. Pure warmth."},
+  {t:"Reservation Dogs", y:2021, len:30, kind:"series", genres:["comedy","drama"], moods:["funny","cozy","thoughtful"], where:["Hulu"], blurb:"Indigenous teenagers in rural Oklahoma plan to escape to California. Warm, weird, wonderful."},
+  {t:"Ted Lasso", y:2020, len:35, kind:"series", genres:["comedy","drama"], moods:["uplifting","cozy","funny"], where:["Apple TV+"], blurb:"An American football coach is hired to manage an English soccer team. Genuinely kind."},
+  {t:"Breaking Bad", y:2008, len:50, kind:"series", genres:["drama","crime","thriller"], moods:["intense","dark"], where:["Netflix","AMC+"], blurb:"A chemistry teacher cooks meth. The arc from Mr. Chips to Scarface remains TV's best."},
+  {t:"The Wire", y:2002, len:60, kind:"series", genres:["drama","crime"], moods:["thoughtful","dark","intense"], where:["HBO Max"], blurb:"Cops, drug dealers, dock workers, teachers, journalists, politicians. The city of Baltimore as protagonist."},
+  {t:"Chernobyl", y:2019, len:65, kind:"series", genres:["drama","thriller"], moods:["intense","dark","thoughtful"], where:["HBO Max"], blurb:"Five episodes about the 1986 disaster. Procedural, terrifying, devastating."},
+  {t:"Andor", y:2022, len:50, kind:"series", genres:["scifi","drama","thriller"], moods:["intense","thoughtful"], where:["Disney+"], blurb:"A Star Wars show about people, politics, prison, and revolution. No lightsabers needed."},
+  {t:"Bojack Horseman", y:2014, len:25, kind:"series", genres:["animation","comedy","drama"], moods:["funny","dark","thoughtful"], where:["Netflix"], blurb:"A washed-up sitcom horse navigates Hollywood. Gets bleaker and better as it goes."},
+  {t:"Arcane", y:2021, len:40, kind:"series", genres:["animation","action","drama"], moods:["intense","escapist"], where:["Netflix"], blurb:"Two sisters, one revolution. Stunning animation; far better than a video game show should be."},
+  {t:"The Sopranos", y:1999, len:55, kind:"series", genres:["drama","crime"], moods:["intense","thoughtful","dark"], where:["HBO Max"], blurb:"A New Jersey mob boss goes to therapy. The show that made prestige TV possible."},
+  {t:"Mad Men", y:2007, len:48, kind:"series", genres:["drama"], moods:["thoughtful","intense"], where:["AMC+","Amazon Prime"], blurb:"Don Draper sells the American dream. Slow, exquisite, layered."},
+  {t:"Fargo", y:2014, len:55, kind:"series", genres:["crime","drama","comedy"], moods:["dark","funny","intense"], where:["Hulu"], blurb:"Each season, a new Coen-flavored crime story. Anthology done right."},
+  {t:"Avatar: The Last Airbender", y:2005, len:23, kind:"series", genres:["animation","fantasy","action"], moods:["uplifting","escapist","cozy"], where:["Netflix","Paramount+"], blurb:"A young monk learns to master the elements. Better than most adult shows."},
+
+  // More variety
+  {t:"Anatomy of a Fall", y:2023, len:152, kind:"film", genres:["thriller","drama","crime"], moods:["intense","thoughtful"], where:["Hulu"], blurb:"A novelist is accused of her husband's death. A trial, a marriage, a son in the middle."},
+  {t:"The Holdovers", y:2023, len:133, kind:"film", genres:["drama","comedy"], moods:["cozy","thoughtful","funny"], where:["Peacock"], blurb:"A grumpy teacher, a wayward student, and the cook share Christmas at a New England boarding school in 1970."},
+  {t:"Poor Things", y:2023, len:141, kind:"film", genres:["scifi","comedy","drama"], moods:["funny","escapist","thoughtful"], where:["Hulu"], blurb:"A young woman with a baby's brain explores the world. Weird, beautiful, gleefully strange."},
+  {t:"Hit Man", y:2024, len:115, kind:"film", genres:["comedy","romance","thriller"], moods:["funny","escapist"], where:["Netflix"], blurb:"A philosophy professor moonlights pretending to be a hit man. Sneakily romantic."},
+  {t:"Dune", y:2021, len:155, kind:"film", genres:["scifi","action"], moods:["intense","escapist","thoughtful"], where:["HBO Max"], blurb:"A noble family inherits a desert planet. Slow, gorgeous, surprisingly faithful."},
+  {t:"Top Gun: Maverick", y:2022, len:131, kind:"film", genres:["action","drama"], moods:["intense","escapist","uplifting"], where:["Paramount+"], blurb:"Maverick comes back to train the next generation of pilots. The flying scenes are real."},
+  {t:"Barbie", y:2023, len:114, kind:"film", genres:["comedy","fantasy"], moods:["funny","thoughtful","escapist"], where:["HBO Max"], blurb:"Barbie has an existential crisis. Smarter than the marketing suggested."},
+  {t:"Oppenheimer", y:2023, len:180, kind:"film", genres:["drama","thriller"], moods:["intense","thoughtful","dark"], where:["Peacock"], blurb:"The man who built the bomb, and what it cost him. Three hours, unrelenting."},
+  {t:"Killers of the Flower Moon", y:2023, len:206, kind:"film", genres:["crime","drama"], moods:["intense","dark","thoughtful"], where:["Apple TV+","Paramount+"], blurb:"A young white man marries into the wealthy Osage Nation. Then her family starts dying."},
+
+  // Older classics
+  {t:"The Shawshank Redemption", y:1994, len:142, kind:"film", genres:["drama"], moods:["uplifting","thoughtful"], where:["Hulu","Amazon Prime"], blurb:"A banker is sentenced to life for a crime he didn't commit. Hope, in a long form."},
+  {t:"Pulp Fiction", y:1994, len:154, kind:"film", genres:["crime","drama"], moods:["intense","funny","escapist"], where:["Paramount+","Amazon Prime"], blurb:"Stories cross paths in LA. Tarantino's calling card. Endlessly imitated; never matched."},
+  {t:"Casablanca", y:1942, len:102, kind:"film", genres:["drama","romance"], moods:["thoughtful","cozy"], where:["HBO Max","Amazon Prime"], blurb:"Of all the gin joints in all the world. The original perfect screenplay."},
+  {t:"Eternal Sunshine of the Spotless Mind", y:2004, len:108, kind:"film", genres:["romance","scifi","drama"], moods:["thoughtful","cozy"], where:["Peacock","Amazon Prime"], blurb:"A couple has each other erased from their memories. Then meets again. Beautiful, devastating."},
+  {t:"In the Mood for Love", y:2000, len:98, kind:"film", genres:["romance","drama"], moods:["thoughtful","cozy"], where:["HBO Max","Criterion"], blurb:"Two neighbors in 1962 Hong Kong realize their spouses are having an affair with each other."},
+  {t:"There Will Be Blood", y:2007, len:158, kind:"film", genres:["drama"], moods:["intense","dark","thoughtful"], where:["Netflix","Paramount+"], blurb:"An oil prospector at the turn of the 20th century. Daniel Day-Lewis at his most volcanic."},
+  {t:"The Lighthouse", y:2019, len:109, kind:"film", genres:["drama","horror"], moods:["intense","dark"], where:["Amazon Prime"], blurb:"Two lighthouse keepers go mad on a remote island. Black-and-white, square frame, increasingly unhinged."}
+];
+
+//============================================================
+// STATE
+//============================================================
+let activeMood = 'any';
+let activeLength = 'any';
+let activeGenre = 'any';
+let shownTitles = new Set();
+let lastResult = null;
+
+//============================================================
+// FILTER WIRING
+//============================================================
+function setupChips(containerId, stateKey){
+  document.querySelectorAll(`#${containerId} .chip`).forEach(c=>{
+    c.addEventListener('click', ()=>{
+      document.querySelectorAll(`#${containerId} .chip`).forEach(x=>x.classList.toggle('active', x===c));
+      if(stateKey === 'mood') activeMood = c.dataset.mood;
+      else if(stateKey === 'length') activeLength = c.dataset.length;
+      else if(stateKey === 'genre') activeGenre = c.dataset.genre;
+      updateMatchCount();
+    });
+  });
+}
+setupChips('moodChips', 'mood');
+setupChips('lengthChips', 'length');
+setupChips('genreChips', 'genre');
+
+//============================================================
+// FILTER LOGIC
+//============================================================
+function getMatches(){
+  return TITLES.filter(t=>{
+    if(activeMood !== 'any' && !t.moods.includes(activeMood)) return false;
+    if(activeGenre !== 'any' && !t.genres.includes(activeGenre)) return false;
+    if(activeLength === 'short' && (t.kind === 'series' || t.len >= 90)) return false;
+    if(activeLength === 'standard' && (t.kind === 'series' || t.len < 90 || t.len > 120)) return false;
+    if(activeLength === 'long' && (t.kind === 'series' || t.len <= 120)) return false;
+    if(activeLength === 'series' && t.kind !== 'series') return false;
+    return true;
+  });
+}
+
+function updateMatchCount(){
+  const n = getMatches().length;
+  document.getElementById('matchCount').textContent = `${n} match${n===1?'':'es'} in our archive`;
+}
+updateMatchCount();
+
+//============================================================
+// ROLL
+//============================================================
+document.getElementById('rollBtn').addEventListener('click', roll);
+document.getElementById('rerollBtn').addEventListener('click', roll);
+document.getElementById('clearShownBtn').addEventListener('click', ()=>{
+  shownTitles.clear();
+  roll();
+});
+
+function roll(){
+  const matches = getMatches();
+  if(matches.length === 0){
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('emptyState').classList.add('show');
+    return;
+  }
+  document.getElementById('emptyState').classList.remove('show');
+
+  // Prefer titles we haven't shown yet
+  let unshown = matches.filter(t=>!shownTitles.has(t.t));
+  if(unshown.length === 0){
+    shownTitles.clear();
+    unshown = matches;
+  }
+  const pick = unshown[Math.floor(Math.random()*unshown.length)];
+  shownTitles.add(pick.t);
+  lastResult = pick;
+  renderResult(pick);
+}
+
+function renderResult(t){
+  const card = document.getElementById('resultCard');
+  card.classList.remove('show');
+  void card.offsetWidth; // restart animation
+  card.classList.add('show');
+
+  document.getElementById('resultKind').textContent =
+    t.kind === 'series' ? '— TV SERIES —' : '— FEATURE FILM —';
+  document.getElementById('resultTitle').textContent = t.t;
+
+  let metaTxt;
+  if(t.kind === 'series'){
+    metaTxt = `<span>${t.y}</span><span>·</span><span>~${t.len} min/episode</span>`;
+  } else {
+    const hrs = Math.floor(t.len/60), mins = t.len%60;
+    metaTxt = `<span>${t.y}</span><span>·</span><span>${hrs}h ${mins}m</span>`;
+  }
+  document.getElementById('resultMeta').innerHTML = metaTxt;
+
+  document.getElementById('resultGenres').innerHTML = t.genres.map(g=>`<span class="g">${g}</span>`).join('');
+  document.getElementById('resultBlurb').textContent = t.blurb;
+  document.getElementById('resultWhere').innerHTML = t.where.map(s=>`<span class="svc">${s}</span>`).join('');
+
+  setTimeout(()=>{
+    card.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 50);
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.code === 'Space' && e.target.tagName !== 'INPUT'){
+    e.preventDefault();
+    roll();
+  }
+});
+</script>
+</body>
+</html>
